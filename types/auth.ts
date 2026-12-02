@@ -37,7 +37,19 @@ export interface RegisterResponse {
   user: User;
 }
 
+export interface UpdateProfileRequest {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+}
+
+export interface ProfileResponse {
+  success: boolean;
+  message?: string;
+  user: User;
+}
+
 export interface UserData {
   name: string;
-  role: string;
+  role: "student" | "admin";
 }

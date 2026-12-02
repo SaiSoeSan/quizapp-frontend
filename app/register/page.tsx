@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/authService";
+import { useAuthContext } from "@/context/AuthContext";
+import FormField from "@/components/ui/FormField";
+import Alert from "@/components/ui/Alert";
+import Button from "@/components/ui/Button";
+import { messageForApiError } from "@/lib/api";
 
 export default function Register() {
   const [firstName, setFirstName] = useState("");
@@ -15,6 +20,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { setSession } = useAuthContext();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,156 +42,135 @@ export default function Register() {
         phone: phone || undefined,
       });
 
-      authService.setToken(response.token);
-      authService.setUser(response.user);
-      console.log("Registration successful:", response.user);
-      router.push("/dashboard");
-    } catch (error) {
-      console.error("Registration failed:", error);
-      setError("Registration failed. Please try again.");
+      setSession(response.token, response.user);
+      router.replace("/student/dashboard");
+    } catch (requestError) {
+      setError(messageForApiError(requestError));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 py-8">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-2xl text-gray-700 font-bold text-center mb-6">
-          Create Account
+    <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-8">
+      <section className="hidden overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#5548d8] via-[#7065e8] to-[#897df0] p-10 text-white shadow-xl shadow-indigo-900/10 lg:block">
+        <div className="flex min-h-[34rem] flex-col justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">
+              A space to keep growing
+            </span>
+            <h1 className="mt-6 max-w-md text-4xl font-bold leading-tight">
+              Make learning a habit that works for you.
+            </h1>
+            <p className="mt-4 max-w-md leading-7 text-white/80">
+              Save your progress, build confidence through practice, and get
+              support when a concept needs another explanation.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {["Focused lessons", "Practice with feedback", "AI learning support"].map(
+              (item) => (
+                <p key={item} className="flex items-center gap-3 text-sm text-white/90">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+                    ✓
+                  </span>
+                  {item}
+                </p>
+              ),
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-xl rounded-[1.75rem] border border-[var(--border)] bg-white p-6 shadow-sm sm:p-9">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-lg font-bold text-[var(--brand)]">
+          Q
+        </span>
+        <h1 className="mt-5 text-2xl font-bold text-[var(--text-primary)]">
+          Create your student account
         </h1>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          Set up your account and start learning at your own pace.
+        </p>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md text-sm">
-            {error}
+          <div className="mt-5">
+            <Alert>{error}</Alert>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="firstName"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                First Name
-              </label>
-              <input
-                type="text"
-                id="firstName"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-                placeholder="First name"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="lastName"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Last Name
-              </label>
-              <input
-                type="text"
-                id="lastName"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-                placeholder="Last name"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-              placeholder="Enter your email"
+            <FormField
+              label="First name"
+              id="firstName"
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              required
+            />
+            <FormField
+              label="Last name"
+              id="lastName"
+              autoComplete="family-name"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
               required
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="phone"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Phone <span className="text-gray-400">(optional)</span>
-            </label>
-            <input
-              type="tel"
-              id="phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-              placeholder="Enter your phone number"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-              placeholder="Enter your password"
-              required
-              minLength={6}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 text-gray-700 focus:ring-blue-400"
-              placeholder="Confirm your password"
-              required
-              minLength={6}
-            />
-          </div>
-
-          <button
+          <FormField
+            label="Email"
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+          <FormField
+            label="Phone (optional)"
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+          />
+          <FormField
+            label="Password"
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            minLength={6}
+          />
+          <FormField
+            label="Confirm password"
+            id="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            required
+            minLength={6}
+          />
+          <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors cursor-pointer disabled:bg-red-400"
+            loading={loading}
+            variant="danger"
+            className="w-full"
           >
-            {loading ? "Creating Account..." : "Register"}
-          </button>
+            Create account
+          </Button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
           Already have an account?{" "}
-          <Link href="/login" className="text-red-600 hover:underline">
-            Login here
+          <Link href="/login" className="font-medium text-[var(--brand)] hover:underline">
+            Sign in
           </Link>
         </p>
       </div>

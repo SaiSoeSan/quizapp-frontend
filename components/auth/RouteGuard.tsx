@@ -14,7 +14,6 @@ export default function RouteGuard({ children, allowedRole }: RouteGuardProps) {
   const router = useRouter();
   const { user, token, isLoading } = useAuthContext();
 
-  // Compute authorization status directly
   const isAuthenticated = !!token && !!user;
   const hasCorrectRole = user?.role === allowedRole;
   const isAuthorized = isAuthenticated && hasCorrectRole;
@@ -25,19 +24,12 @@ export default function RouteGuard({ children, allowedRole }: RouteGuardProps) {
 
     // Not logged in
     if (!isAuthenticated) {
-      router.push("/login");
+      router.replace("/login");
       return;
     }
 
-    // Wrong role - redirect to appropriate dashboard
     if (!hasCorrectRole) {
-      if (user?.role === "admin") {
-        router.push("/admin/dashboard");
-      } else if (user?.role === "student") {
-        router.push("/student/dashboard");
-      } else {
-        router.push("/login");
-      }
+      router.replace("/not-allowed");
     }
   }, [isAuthenticated, hasCorrectRole, isLoading, user?.role, router]);
 

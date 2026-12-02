@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import { AuthContextProvider } from "@/context/AuthContext";
+import AppShell from "@/components/layout/AppShell";
+import AppProviders from "@/components/AppProviders";
+import MockErrorPanel from "@/components/dev/MockErrorPanel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Quiz App",
   },
   description:
-    "A comprehensive quiz platform to test your knowledge, track your progress, and improve your learning. Take weekly quizzes, review your answers, and monitor your performance.",
+    "Learn through focused lessons, practice with interactive quizzes, review feedback, and get support from an AI learning assistant.",
   keywords: [
     "quiz",
     "learning",
@@ -82,8 +83,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f6fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#22213b" },
   ],
 };
 
@@ -97,10 +98,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthContextProvider>
-          <Navbar />
-          <main>{children}</main>
-        </AuthContextProvider>
+        <AppProviders>
+          <AppShell>{children}</AppShell>
+          <MockErrorPanel />
+        </AppProviders>
       </body>
     </html>
   );

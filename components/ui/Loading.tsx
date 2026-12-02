@@ -3,9 +3,13 @@ interface LoadingProps {
 }
 const LoadingSpinner = ({ title }: LoadingProps) => {
   return (
-    <div className="bg-white rounded-xl shadow-md p-12 text-center">
-      <div className="animate-spin w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-      <p className="text-gray-500">{title}</p>
+    <div
+      role="status"
+      aria-live="polite"
+      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center"
+    >
+      <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand)] border-t-transparent" />
+      <p className="text-[var(--text-secondary)]">{title}</p>
     </div>
   );
 };

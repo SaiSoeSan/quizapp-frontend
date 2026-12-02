@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Attempt, QuestionSetStats } from "@/types/attempt";
+import type { Attempt, LessonAttemptStats } from "@/types/attempt";
 import { attemptService } from "@/services/attemptService";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import LoadingSpinner from "@/components/ui/Loading";
@@ -9,11 +9,9 @@ import Button from "@/components/ui/Button";
 
 export default function AdminAttemptsPage() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [questionSetStats, setQuestionSetStats] = useState<QuestionSetStats[]>(
-    [],
-  );
+  const [lessonStats, setLessonStats] = useState<LessonAttemptStats[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedQuestionSet, setSelectedQuestionSet] = useState<string>("all");
+  const [selectedLesson, setSelectedLesson] = useState<string>("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedSets, setExpandedSets] = useState<Set<number>>(new Set());
@@ -24,7 +22,7 @@ export default function AdminAttemptsPage() {
       const response = await attemptService.getAll();
       if (response.success) {
         setAttempts(response.attempts);
-        setQuestionSetStats(response.questionSetStats);
+        setLessonStats(response.lessonStats);
       }
     } catch (err) {
       console.error("Error fetching attempts:", err);
@@ -39,21 +37,21 @@ export default function AdminAttemptsPage() {
   }, []);
 
   // Toggle expanded state for a question set
-  const toggleExpanded = (questionSetId: number) => {
+  const toggleExpanded = (lessonId: number) => {
     setExpandedSets((prev) => {
       const newSet = new Set(prev);
-      if (newSet.has(questionSetId)) {
-        newSet.delete(questionSetId);
+      if (newSet.has(lessonId)) {
+        newSet.delete(lessonId);
       } else {
-        newSet.add(questionSetId);
+        newSet.add(lessonId);
       }
       return newSet;
     });
   };
 
-  // Expand all question sets
+  // Expand all lessons
   const expandAll = () => {
-    const allIds = new Set(filteredStats.map((stat) => stat.questionSetId));
+    const allIds = new Set(filteredStats.map((stat) => stat.lessonId));
     setExpandedSets(allIds);
   };
 
@@ -62,25 +60,23 @@ export default function AdminAttemptsPage() {
     setExpandedSets(new Set());
   };
 
-  // Filter stats by search term and selected question set
-  const filteredStats = questionSetStats.filter((stat) => {
-    const quizTitle = stat.questionSet?.title?.toLowerCase() || "";
-    const matchesSearch = quizTitle.includes(searchTerm.toLowerCase());
+  // Filter stats by search term and selected lesson
+  const filteredStats = lessonStats.filter((stat) => {
+    const lessonTitle = stat.lesson?.title?.toLowerCase() || "";
+    const matchesSearch = lessonTitle.includes(searchTerm.toLowerCase());
     const matchesFilter =
-      selectedQuestionSet === "all" ||
-      stat.questionSetId.toString() === selectedQuestionSet;
+      selectedLesson === "all" || stat.lessonId.toString() === selectedLesson;
     return matchesSearch && matchesFilter;
   });
 
-  // Get attempts for a specific question set
-  const getAttemptsForQuestionSet = (questionSetId: number) => {
-    return attempts.filter(
-      (attempt) => attempt.questionSetId === questionSetId,
-    );
+  // Get attempts for a specific lesson
+  const getAttemptsForLesson = (lessonId: number) => {
+    return attempts.filter((attempt) => attempt.lessonId === lessonId);
   };
 
-  // Get unique question sets for dropdown
-  const uniqueQuestionSets = questionSetStats.map((stat) => stat.questionSet);
+  const uniqueLessons = lessonStats.flatMap((stat) =>
+    stat.lesson ? [stat.lesson] : [],
+  );
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -103,7 +99,7 @@ export default function AdminAttemptsPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <DashboardHeader
           title="Attempts"
-          description="View quiz attempts and statistics by question set."
+          description="View quiz attempts and statistics by lesson."
           backLink={{ text: "Back to Dashboard", href: "/admin/dashboard" }}
         />
 
@@ -129,7 +125,7 @@ export default function AdminAttemptsPage() {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search question sets..."
+                  placeholder="Search lessons..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
@@ -138,14 +134,15 @@ export default function AdminAttemptsPage() {
             </div>
             <div className="sm:w-64">
               <select
-                value={selectedQuestionSet}
-                onChange={(e) => setSelectedQuestionSet(e.target.value)}
+                aria-label="Filter by lesson"
+                value={selectedLesson}
+                onChange={(e) => setSelectedLesson(e.target.value)}
                 className="block w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
               >
-                <option value="all">All Question Sets</option>
-                {uniqueQuestionSets.map((qs) => (
-                  <option key={qs?.id} value={qs?.id?.toString()}>
-                    {qs?.title}
+                <option value="all">All Lessons</option>
+                {uniqueLessons.map((lesson) => (
+                  <option key={lesson.id} value={lesson.id.toString()}>
+                    {lesson.title}
                   </option>
                 ))}
               </select>
@@ -168,7 +165,7 @@ export default function AdminAttemptsPage() {
           <div className="mt-2 text-sm text-gray-500">
             Showing{" "}
             <span className="font-semibold">{filteredStats.length}</span>{" "}
-            question set(s) with{" "}
+            lesson(s) with{" "}
             <span className="font-semibold">{attempts.length}</span> total
             attempts
           </div>
@@ -203,24 +200,22 @@ export default function AdminAttemptsPage() {
                   />
                 </svg>
                 <p className="mt-2 text-gray-500">
-                  No question set statistics found.
+                  No lesson statistics found.
                 </p>
               </div>
             ) : (
               filteredStats.map((stat) => {
-                const isExpanded = expandedSets.has(stat.questionSetId);
-                const questionSetAttempts = getAttemptsForQuestionSet(
-                  stat.questionSetId,
-                );
+                const isExpanded = expandedSets.has(stat.lessonId);
+                const lessonAttempts = getAttemptsForLesson(stat.lessonId);
 
                 return (
                   <div
-                    key={stat.questionSetId}
+                    key={stat.lessonId}
                     className="bg-white rounded-xl shadow-sm overflow-hidden"
                   >
                     {/* Question Set Header - Clickable */}
                     <button
-                      onClick={() => toggleExpanded(stat.questionSetId)}
+                      onClick={() => toggleExpanded(stat.lessonId)}
                       className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
                     >
                       <div className="flex items-center gap-4">
@@ -265,7 +260,7 @@ export default function AdminAttemptsPage() {
                         {/* Question Set Title */}
                         <div className="text-left">
                           <h3 className="text-lg font-medium text-gray-900">
-                            {stat.questionSet?.title || "Unknown Quiz"}
+                            {stat.lesson?.title || "Unknown lesson"}
                           </h3>
                           <p className="text-sm text-gray-500">
                             {stat.totalQuestions} questions
@@ -296,7 +291,7 @@ export default function AdminAttemptsPage() {
                     {isExpanded && (
                       <div className="border-t border-gray-200">
                         <AttemptsTable
-                          attempts={questionSetAttempts}
+                          attempts={lessonAttempts}
                           formatDate={formatDate}
                           getScoreColor={getScoreColor}
                         />

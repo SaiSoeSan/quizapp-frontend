@@ -30,12 +30,13 @@ interface ButtonAsLink extends ButtonBaseProps {
 type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variantClasses: Record<ButtonVariant, string> = {
-  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-400",
-  success: "bg-green-600 text-white hover:bg-green-700 disabled:bg-green-400",
-  secondary: "bg-[#6c757d] text-white hover:bg-[#5a6268] disabled:bg-[#a0a5aa]",
-  primary: "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-400",
+  danger:
+    "bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)] disabled:opacity-50",
+  success: "bg-[var(--success)] text-white hover:brightness-90 disabled:opacity-50",
+  secondary: "bg-slate-600 text-white hover:bg-slate-700 disabled:opacity-50",
+  primary: "bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50",
   outline:
-    "bg-transparent border-2 border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-50",
+    "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-slate-50 disabled:opacity-50",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -55,7 +56,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseClasses =
-    "inline-flex items-center justify-center font-medium rounded-lg transition-colors cursor-pointer";
+    "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed";
   const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
 
   const content = (

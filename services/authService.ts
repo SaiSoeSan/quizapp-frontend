@@ -1,38 +1,15 @@
 import api from "@/lib/axiosConfig";
+import { tokenStorage } from "@/lib/api/tokenStorage";
 import {
   LoginRequest,
   LoginResponse,
+  ProfileResponse,
   RegisterRequest,
   RegisterResponse,
+  UpdateProfileRequest,
   User,
   UserData,
 } from "@/types/auth";
-
-const isBrowser = typeof window !== "undefined";
-
-// Set cookies
-const setCookies = (name: string, value: string, days: number = 7) => {
-  if (!isBrowser) return;
-  const expires = new Date(Date.now() + days * 864e5).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(
-    value,
-  )}; expires=${expires}; path=/;`;
-};
-
-const deleteCookie = (name: string) => {
-  if (!isBrowser) return;
-  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-};
-
-const getCookie = (name: string): string | null => {
-  if (!isBrowser) return null;
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) {
-    return decodeURIComponent(parts.pop()!.split(";")[0]);
-  }
-  return null;
-};
 
 export const authService = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
@@ -45,55 +22,32 @@ export const authService = {
     return response.data;
   },
 
-  logout: () => {
-    if (!isBrowser) return;
-    deleteCookie("token");
-    deleteCookie("user");
+  getCurrentUser: async (): Promise<ProfileResponse> => {
+    const response = await api.get<ProfileResponse>("/auth/me");
+    return response.data;
   },
 
-  getToken: (): string | null => {
-    return getCookie("token");
+  updateCurrentUser: async (
+    data: UpdateProfileRequest,
+  ): Promise<ProfileResponse> => {
+    const response = await api.put<ProfileResponse>("/auth/me", data);
+    return response.data;
   },
 
-  setToken: (token: string) => {
-    setCookies("token", token);
-  },
+  logout: () => tokenStorage.clear(),
 
-  setUser: (user: User) => {
-    const userData = {
-      name: user.firstName + " " + user.lastName,
-      role: user.role,
-    };
-    setCookies("user", JSON.stringify(userData));
-  },
+  getToken: (): string | null => tokenStorage.getToken(),
 
-  getUser: (): UserData | null => {
-    const user = getCookie("user");
-    if (user) {
-      try {
-        return JSON.parse(user);
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  },
+  setToken: (token: string) => tokenStorage.setToken(token),
 
-  isAuthenticated: (): boolean => {
-    const token = getCookie("token");
-    return !!token;
-  },
+  setUser: (user: User) => tokenStorage.setUser(user),
 
-  getRole: (): string | null => {
-    const user = getCookie("user");
-    if (user) {
-      try {
-        const userData = JSON.parse(user);
-        return userData.role;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  },
+  setSession: (token: string, user: User) =>
+    tokenStorage.setSession(token, user),
+
+  getUser: (): UserData | null => tokenStorage.getUser(),
+
+  isAuthenticated: (): boolean => Boolean(tokenStorage.getToken()),
+
+  getRole: (): string | null => tokenStorage.getUser()?.role ?? null,
 };

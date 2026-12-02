@@ -5,7 +5,7 @@ export interface AttemptUser {
   email: string;
 }
 
-export interface AttemptQuestionSet {
+export interface AttemptLesson {
   id: number;
   title: string;
 }
@@ -13,24 +13,24 @@ export interface AttemptQuestionSet {
 export interface Attempt {
   id: number;
   userId: number;
-  questionSetId: number;
+  lessonId: number;
   score: number;
   totalQuestions: number;
   percentage: number;
   isSubmitted: boolean;
-  submittedAt: string;
+  submittedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  user: AttemptUser;
-  questionSet: AttemptQuestionSet;
+  user: AttemptUser | null;
+  lesson: AttemptLesson | null;
 }
 
-export interface QuestionSetStats {
-  questionSetId: number;
+export interface LessonAttemptStats {
+  lessonId: number;
   totalAttempts: number;
   totalQuestions: number;
   averageScore: number;
-  questionSet: AttemptQuestionSet;
+  lesson: AttemptLesson | null;
 }
 
 export interface AttemptStatsResponse {
@@ -42,6 +42,6 @@ export interface AttemptStatsResponse {
 export interface AllAttemptsResponse {
   success: boolean;
   attempts: Attempt[];
-  questionSetStats: QuestionSetStats[];
+  lessonStats: LessonAttemptStats[];
   total: number;
 }
